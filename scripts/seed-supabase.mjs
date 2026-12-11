@@ -30,6 +30,28 @@ async function main() {
     if (error || !data.user) throw new Error('One of the fixture users does not exist in the target project.');
   }
 
+  const { restaurants, categories, items, tables, orders, payments } = seed();
+  const { data: existing, error } = await db.from('restaurants').select('id,slug').limit(3);
+  if (error) throw new Error(`Unable to read restaurants (${error.code}). Apply the core migration first.`);
+  if (existing.some(row => !restaurants.some(fixture => fixture.id === row.id && fixture.slug === row.slug))) {
+    throw new Error('Use a disposable project containing only the JubaMenu fixtures.');
+  }
+
+  async function insert(table, rows, onConflict = 'id') {
+    const { error } = await db.from(table).upsert(rows, { onConflict, ignoreDuplicates: true });
+    if (error) throw new Error(`Unable to seed ${table} (${error.code}). You can retry after fixing the error.`);
+  }
+
+  const [owner, staffA, staffB] = accountIds;
+  await insert('restaurants', restaurants);
+  await insert('memberships', restaurants.flatMap((restaurant, index) => [
+    { restaurant_id: restaurant.id, user_id: owner, role: 'owner' },
+    { restaurant_id: restaurant.id, user_id: index === 0 ? staffA : staffB, role: 'staff' },
+  ]), 'restaurant_id,user_id');
+  await insert('categories', categories);
+  await insert('menu_items', items);
+  await insert('restaurant_tables', tables.map(table => ({ ...table, token: randomBytes(24).toString('hex') })));
+
 }
 
 main().catch(error => {
