@@ -4,7 +4,7 @@ A digital menu and table-ordering platform in development for restaurants, loung
 
 ## Current status
 
-The public menu demonstration works locally. The complete ordering and staff-service journey is still under development; this is not a production-ready release.
+The customer demo runs locally with saved carts, retry-safe checkout, order tracking, and bill requests. The staff sign-in and restaurant selection screens require a configured Supabase project. Live orders, payment recording in the dashboard, and sales reports are upcoming.
 
 Implemented:
 
@@ -15,8 +15,7 @@ Implemented:
 - Domain validation and server-side ordering, tracking, bill, payment and owner-management code.
 - Supabase migration covering tenant relationships, RLS, transactional ordering, Storage policies and database-backed rate limiting.
 - Owner-only image upload endpoint with file size, MIME type and signature checks.
-
-Staff sign-in, password recovery, and the membership-aware dashboard require a configured Supabase project. See [staff setup](docs/staff-setup.md). Backend code and SQL still require live Supabase integration and security verification. Table menus now support saved carts, checkout, safe retries, order tracking and bill requests.
+- Staff sign-in, sign-out, email-code password recovery, and a protected dashboard with membership-checked restaurant selection.
 
 ## Run locally
 
@@ -65,13 +64,14 @@ See [.env.example](.env.example) for the template.
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only privileged key; never expose it to the browser or commit it. |
 | `RATE_LIMIT_SECRET` | Server-only random secret of at least 32 characters for hashing rate-limit identities. |
 
-## Supabase integration
+## Staff sign-in and Supabase integration
 
 1. Provision a fresh Supabase project and configure the environment variables above. Disable local demo mode for integrated development.
 2. Apply [supabase/migrations/001_core.sql](supabase/migrations/001_core.sql) to the fresh project. It defines the schema, policies, RPCs, the `menu-images` bucket and the orders Realtime publication. Do not reset an existing database.
 3. Create staff users through a trusted administrative process. Platform administrator bootstrapping, owner onboarding and their documentation remain unfinished.
 4. Use the fixture loader described in [staff setup](docs/staff-setup.md) on a disposable Supabase project to populate two restaurants and assign test staff.
-5. Verify tenant isolation, role permissions, uploads and order/payment transactions before deployment.
+5. Configure the recovery email template and SMTP using the [staff setup guide](docs/staff-setup.md).
+6. Start the app, open [Staff sign-in](http://127.0.0.1:3000/login), and select an assigned restaurant in the dashboard. Verify tenant isolation, role permissions, uploads, and order and payment transactions before deployment.
 
 Image uploads require a real authenticated owner session and use restaurant-scoped Storage paths. Local demo mode rejects uploads. The deployment proxy must supply trustworthy client IP headers for rate limiting.
 
@@ -89,20 +89,21 @@ npm start         # Serve a completed production build
 
 Latest development checks:
 
-- TypeScript checking passed using `npx tsc --noEmit --incremental false`.
-- ESLint passed with one existing anonymous-default-export warning in `postcss.config.mjs`.
-- Both restaurant menu routes returned HTTP 200 in local demo mode.
-- Two Playwright ordering tests passed in local demo mode using Microsoft Edge: cart persistence, restaurant isolation, lost-response recovery, tracking, bill requests and sold-out controls. Unit and database security suites remain unfinished.
-- Production build passed. Live Supabase integration has not been verified.
+- Production build and TypeScript checks passed.
+- ESLint reported zero errors and one existing warning in `postcss.config.mjs`.
+- Playwright on Microsoft Edge reported **3 passed and 3 skipped**. The signed-out dashboard redirect and both customer ordering tests passed. The three signed-in scenarios require test accounts in a seeded Supabase project.
+- Live Supabase fixture loading, password recovery, and tenant isolation are pending. Vitest has no unit test files yet.
 
 ## Project structure
 
 ```text
-src/app/                 Public pages, styles and API routes
+src/app/                 Customer pages, staff authentication, dashboard and API routes
 src/components/          Shared branding, food images and restaurant menus
 src/lib/                 Domain rules, demo seed, data access and HTTP helpers
 supabase/migrations/     Database schema, policies and functions
- docs/roadmap.md         Implementation checklist and product assumptions
+scripts/                 Disposable Supabase fixture loader
+tests/                   Customer ordering and staff access browser tests
+docs/                    Roadmap and staff setup guide
 ```
 
 ## Remaining work
@@ -122,4 +123,6 @@ See [docs/roadmap.md](docs/roadmap.md) for the implementation checklist. Online 
 
 ### Ordering browser tests
 
-Start the local demo server first, then run `npm run test:e2e`. Install Chromium with `npx playwright install chromium` if needed. To use an installed Edge browser in PowerShell, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` before running the tests. Browser tests create sample orders and bill requests in local demo storage.
+Start the local demo server first, then run `npm run test:e2e -- ordering.e2e.ts`. Install Chromium with `npx playwright install chromium` if needed. To use an installed Edge browser in PowerShell, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` before running the tests. Browser tests create sample orders and bill requests in local demo storage.
+
+For signed-in staff browser tests, use the integrated Supabase setup and test account variables in the [staff setup guide](docs/staff-setup.md).
