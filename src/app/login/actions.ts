@@ -6,6 +6,12 @@ import { z } from 'zod';
 import { createAuthClient, isStaffAuthConfigured, sessionClient } from '@/lib/supabase';
 
 const emailSchema = z.string().trim().max(254).pipe(z.email());
+const passwordSchema = z.string().min(12).max(128);
+const recoverySchema = z.object({
+  email: emailSchema,
+  code: z.string().trim().regex(/^\d{6,10}$/),
+  password: passwordSchema,
+});
 const unavailable = 'Staff sign-in is unavailable in this environment.';
 
 export async function signIn(_state: string, form: FormData) {
@@ -26,4 +32,19 @@ export async function requestPasswordReset(_state: string, form: FormData) {
   if (!email.success) return 'Enter a valid staff email address.';
   await createAuthClient().auth.resetPasswordForEmail(email.data);
   return 'If this email belongs to a staff account, a reset code will arrive shortly. Check your spam folder too.';
+}
+
+export async function resetPassword(_state: string, form: FormData) {
+  if (!isStaffAuthConfigured()) return unavailable;
+  const input = recoverySchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return 'Enter your email, the reset code, and a password of 12–128 characters.';
+  const { email, code, password } = input.data;
+  if (form.get('confirmation') !== password) return 'The passwords must match.';
+  const db = createAuthClient();
+  const { error: verificationError } = await db.auth.verifyOtp({ type: 'recovery', email, token: code });
+  if (verificationError) return 'The reset code is invalid or expired. Request a new code.';
+  const { error } = await db.auth.updateUser({ password });
+  await db.auth.signOut();
+  if (error) return 'The password could not be updated. Request a new code and choose a stronger password.';
+  redirect('/login?reset=1');
 }
