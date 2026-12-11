@@ -19,3 +19,12 @@ JUBAMENU_SEED_STAFF_B_ID=
 ```
 
 Run `node --env-file=.env.local scripts/seed-supabase.mjs` with Node 22.18 or newer. The script uses the same Freedom Lounge and Lee Bar fixtures as the local customer demo. It assigns the owner to both restaurants and assigns one staff user to each restaurant. It creates random table and public tracking tokens and preserves existing fixture records on retry. If the database contains other restaurants, it stops before writing. Use the Supabase table editor to get a fixture table's token for an integrated customer checkout.
+
+## Verify access
+
+1. Start the application with `npm run dev`. Open `/dashboard` while signed out and confirm it redirects to `/login`.
+2. Sign in as the owner. Select a restaurant, reload, and confirm the selection persists. Switch to the second restaurant and confirm the name updates.
+3. Sign in with each staff account and confirm the selector lists its assigned restaurant only. Sign out and reopen the dashboard to verify that the session ended.
+4. Request a reset code and set a new password for a disposable test user. Confirm the old password fails and the new password works.
+
+The Playwright staff suite verifies the dashboard redirect, signed-in access, staff data scoping, restaurant switching, and logout. Run it with `npm run test:e2e -- staff-access.e2e.ts` and provide `PLAYWRIGHT_STAFF_A_EMAIL`, `PLAYWRIGHT_STAFF_A_PASSWORD`, the corresponding `STAFF_B` variables, and `PLAYWRIGHT_OWNER_EMAIL` and `PLAYWRIGHT_OWNER_PASSWORD` in the test shell. Signed-in cases skip when their credentials are absent.
