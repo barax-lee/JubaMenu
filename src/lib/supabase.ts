@@ -37,3 +37,7 @@ export function adminClient() {
 export function isDemo() {
   return process.env.JUBAMENU_DEMO === 'true' && process.env.NODE_ENV !== 'production';
 }
+
+export function isStaffAuthConfigured() {
+  return !isDemo() && Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+}
