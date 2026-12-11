@@ -108,7 +108,7 @@ supabase/migrations/     Database schema, policies and functions
 ## Remaining work
 
 - Complete and verify the staff-side service journey for customer orders.
-- Staff login, logout, password reset, protected dashboards and live order updates.
+- Live Supabase verification of staff sign-in, logout, password reset and tenant access, plus the live orders dashboard.
 - Owner screens for menu, table, settings and staff management.
 - QR generation, downloads, printable table cards and token rotation confirmation.
 - Sales report screens, date filtering and CSV downloads.
