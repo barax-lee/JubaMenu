@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { adminClient, isDemo, isStaffAuthConfigured, sessionClient } from './supabase';
 import { seed } from './seed';
-import { assertTransition, DomainError, priceLines, type Checkout, type Order, type Store, type Status } from './domain';
+import { assertTransition, DomainError, priceLines, type Checkout, type Membership, type Restaurant, type Order, type Store, type Status } from './domain';
 const file=path.join(process.cwd(),'.demo','store.json');
 let queue:Promise<unknown>=Promise.resolve();
 export async function demoRead():Promise<Store>{try{return JSON.parse(await readFile(file,'utf8'));}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;return demoWrite(s=>s);}}
@@ -28,6 +28,20 @@ async function staffIdentity() {
   }
   if (!data.user) throw new DomainError('Please sign in.', 401);
   return { db, userId: data.user.id };
+}
+
+async function restaurantMemberships(identity: Awaited<ReturnType<typeof staffIdentity>>, id?: string) {
+  let query = identity.db.from('memberships')
+    .select(`role, restaurant:restaurants!inner(${restaurantFields})`)
+    .eq('user_id', identity.userId)
+    .eq('restaurant.active', true);
+  if (id) query = query.eq('restaurant_id', id);
+
+  const { data, error } = await query;
+  if (error) throw new DomainError('Unable to check restaurant access.', 503);
+  return ((data ?? []) as unknown as { role: Membership['role']; restaurant: Restaurant }[])
+    .map(({ role, restaurant }) => ({ ...restaurant, role }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function context(owner=false){const jar=await cookies();if(isDemo()){const id=jar.get('demo_restaurant')?.value??seed().restaurants[0].id;return {restaurantId:id,userId:'local-demo-owner',role:'owner' as const,demo:true};}const db=await sessionClient();const {data:{user}}=await db.auth.getUser();if(!user)throw new DomainError('Please sign in.',401);const id=jar.get('active_restaurant')?.value;if(!id)throw new DomainError('Choose an active restaurant.',403);const {data:m}=await db.from('memberships').select('role,restaurants!inner(active)').eq('user_id',user.id).eq('restaurant_id',id).maybeSingle();if(!m||(owner&&m.role!=='owner'))throw new DomainError('You do not have permission.',403);const {data:r}=await db.from('restaurants').select('active').eq('id',id).single();if(!r?.active)throw new DomainError('Restaurant access is suspended.',403);return {restaurantId:id,userId:user.id,role:m.role as 'owner'|'staff',demo:false};}
