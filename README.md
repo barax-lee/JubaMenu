@@ -16,7 +16,7 @@ Implemented:
 - Supabase migration covering tenant relationships, RLS, transactional ordering, Storage policies and database-backed rate limiting.
 - Owner-only image upload endpoint with file size, MIME type and signature checks.
 
-Backend code and SQL still require live Supabase integration and security verification. Table menus now support saved carts, checkout, safe retries, order tracking and bill requests.
+Staff sign-in, password recovery, and the membership-aware dashboard require a configured Supabase project. See [staff setup](docs/staff-setup.md). Backend code and SQL still require live Supabase integration and security verification. Table menus now support saved carts, checkout, safe retries, order tracking and bill requests.
 
 ## Run locally
 
@@ -70,7 +70,7 @@ See [.env.example](.env.example) for the template.
 1. Provision a fresh Supabase project and configure the environment variables above. Disable local demo mode for integrated development.
 2. Apply [supabase/migrations/001_core.sql](supabase/migrations/001_core.sql) to the fresh project. It defines the schema, policies, RPCs, the `menu-images` bucket and the orders Realtime publication. Do not reset an existing database.
 3. Create staff users through a trusted administrative process. Platform administrator bootstrapping, owner onboarding and their documentation remain unfinished.
-4. Populate restaurant data separately. The TypeScript demo seed is used by local JSON mode; an automated Supabase seed loader is not implemented.
+4. Use the fixture loader described in [staff setup](docs/staff-setup.md) on a disposable Supabase project to populate two restaurants and assign test staff.
 5. Verify tenant isolation, role permissions, uploads and order/payment transactions before deployment.
 
 Image uploads require a real authenticated owner session and use restaurant-scoped Storage paths. Local demo mode rejects uploads. The deployment proxy must supply trustworthy client IP headers for rate limiting.
