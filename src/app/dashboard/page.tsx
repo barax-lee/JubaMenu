@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Brand } from '@/components/shared';
 import { activeRestaurantId, memberships } from '@/lib/data';
@@ -27,6 +28,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {error === 'restaurant' && <p className="error" role="alert">You do not have access to that restaurant.</p>}
       {restaurants.length > 0 ? <section className="panel max-w-xl">
         <h2>{selected ? selected.name : 'Choose a restaurant'}</h2>
+        {selected && <p className="muted">{selected.role === 'owner' ? 'Owner' : 'Staff'} access · {selected.currency}</p>}
         <form action={switchRestaurant}>
           <label className="field">Active restaurant
             <select name="restaurant_id" defaultValue={selected?.id ?? ''} required>
@@ -36,6 +38,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </label>
           <button className="btn primary">{selected ? 'Switch restaurant' : 'Open restaurant'}</button>
         </form>
+        {selected && <p className="mt-4"><Link className="underline" href={`/r/${selected.slug}`}>View public menu</Link></p>}
       </section> : <p className="notice">Your account has no active restaurant access. Contact your restaurant administrator.</p>}
     </main>
   </div>;
