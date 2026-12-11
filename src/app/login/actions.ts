@@ -48,3 +48,13 @@ export async function resetPassword(_state: string, form: FormData) {
   if (error) return 'The password could not be updated. Request a new code and choose a stronger password.';
   redirect('/login?reset=1');
 }
+
+export async function signOut() {
+  if (isStaffAuthConfigured()) {
+    const db = await sessionClient();
+    const { error } = await db.auth.signOut({ scope: 'local' });
+    if (error) redirect('/dashboard?error=signout');
+  }
+  (await cookies()).delete('active_restaurant');
+  redirect('/login');
+}
