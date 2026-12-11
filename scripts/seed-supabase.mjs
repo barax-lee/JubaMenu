@@ -51,7 +51,26 @@ async function main() {
   await insert('categories', categories);
   await insert('menu_items', items);
   await insert('restaurant_tables', tables.map(table => ({ ...table, token: randomBytes(24).toString('hex') })));
-
+  // Keep fixture numbers out of the sequence used by customer orders during a seed retry.
+  await insert('orders', orders.map(order => ({
+    id: order.id, restaurant_id: order.restaurant_id, table_id: order.table_id, table_name: order.table_name,
+    number: 10_000 + order.number, public_token: randomBytes(32).toString('hex'), idempotency_key: order.idempotency_key,
+    status: order.status, currency: order.currency, total: order.total, instructions: order.instructions,
+    created_at: order.created_at, paid: order.paid, bill_status: order.bill_status,
+  })));
+  await insert('order_items', orders.flatMap(order => order.items.map((item, index) => ({
+    id: index === 0 ? order.id : undefined, order_id: order.id, restaurant_id: order.restaurant_id,
+    item_id: item.item_id, name: item.name, unit_price: item.unit_price, quantity: item.quantity, instructions: item.instructions,
+  }))));
+  await insert('order_status_history', orders.map(order => ({
+    id: order.id, order_id: order.id, restaurant_id: order.restaurant_id, status: order.status,
+    at: order.created_at, actor: order.status === 'new' ? null : owner,
+  })));
+  await insert('payments', payments.map(payment => ({ ...payment, actor: owner })));
+  await insert('service_requests', orders.filter(order => order.bill_status === 'pending').map(order => ({
+    id: order.id, restaurant_id: order.restaurant_id, order_id: order.id, created_at: order.created_at,
+  })));
+  console.log('Seeded two restaurants, an owner with access to both, and one staff member per restaurant.');
 }
 
 main().catch(error => {
