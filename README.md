@@ -42,14 +42,18 @@ Open [JubaMenu](http://127.0.0.1:3000). On Windows PowerShell, use `npm.cmd` if 
 
 Use the same hostname configured in `NEXT_PUBLIC_APP_URL`; mutation endpoints enforce origin checks. Local demo mode stores JSON under `.demo/store.json`, is explicitly labeled, and is disabled when `NODE_ENV=production`. Supabase credentials are not required for local demo browsing. Local files and credentials are ignored by Git.
 
-### Restaurant pages
+### Try the customer demo
 
 - [Freedom Lounge](http://127.0.0.1:3000/r/freedom-lounge)
 - [Lee Bar](http://127.0.0.1:3000/r/lee-bar)
 - [Freedom Lounge, Table 1](http://127.0.0.1:3000/r/freedom-lounge/t/demo-freedom-lounge-table-1-qr)
 - [Lee Bar, Table 1](http://127.0.0.1:3000/r/lee-bar/t/demo-lee-bar-table-1-qr)
 
-Restaurant cards on the homepage open their respective menus. Table routes identify the table; use the table links above to add items and submit an order. Demo prices are illustrative. The current demo uses SSP for Freedom Lounge and USD for Lee Bar.
+1. Open either Table 1 link to see the table label and add available dishes to the cart.
+2. Add any special instructions and place the order.
+3. On the order tracking page, review the order and choose **Request the bill**. Return to the same table menu to find the link to your last order.
+
+Demo prices are illustrative. Freedom Lounge uses SSP and Lee Bar uses USD.
 
 ## Environment variables
 
@@ -116,13 +120,13 @@ docs/                    Roadmap and staff setup guide
 - Platform administration and secure restaurant onboarding.
 - Connection recovery, failed-request handling and accessibility verification.
 - Automated business-rule, tenant-isolation and browser tests.
-- Production build verification and deployment, backup and handover documentation.
+- Production deployment, backup, and handover documentation.
 - Confirm permissions for demonstration photography before commercial use.
 
 See [docs/roadmap.md](docs/roadmap.md) for the implementation checklist. Online payments, automated subscription billing, delivery, inventory and customer accounts are outside the current MVP scope.
 
-### Ordering browser tests
+### Run the browser tests
 
 Start the local demo server first, then run `npm run test:e2e -- ordering.e2e.ts`. Install Chromium with `npx playwright install chromium` if needed. To use an installed Edge browser in PowerShell, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` before running the tests. Browser tests create sample orders and bill requests in local demo storage.
 
-For signed-in staff browser tests, use the integrated Supabase setup and test account variables in the [staff setup guide](docs/staff-setup.md).
+For staff access, start the app in integrated Supabase mode, set the test account variables, and run `npm run test:e2e -- staff-access.e2e.ts`. The signed-out redirect can also be tested in local demo mode. See the [staff setup guide](docs/staff-setup.md).
