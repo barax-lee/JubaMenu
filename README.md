@@ -97,7 +97,7 @@ Latest development checks:
 
 - Production build and TypeScript checks passed.
 - ESLint reported zero errors and one existing warning in `postcss.config.mjs`.
-- Playwright on Microsoft Edge reported **3 passed and 3 skipped**. The signed-out dashboard redirect and both customer ordering tests passed. The three signed-in scenarios require test accounts in a seeded Supabase project.
+- Playwright on Microsoft Edge reported **4 passed and 3 skipped**. The signed-out dashboard redirect, both customer ordering tests, and the local staff order, bill, and payment flow passed. The three signed-in scenarios require test accounts in a seeded Supabase project.
 - Live Supabase fixture loading, password recovery, and tenant isolation are pending. Vitest has no unit test files yet.
 
 ## Project structure
@@ -115,7 +115,7 @@ docs/                    Roadmap and staff setup guide
 ## Remaining work
 
 - Complete and verify the staff-side service journey for customer orders.
-- Live Supabase verification of staff sign-in, logout, password reset and tenant access, plus the live orders dashboard.
+- Live Supabase verification of staff sign-in, logout, password reset and tenant access, plus Supabase Realtime on the orders dashboard.
 - Owner screens for menu, table, settings and staff management.
 - QR generation, downloads, printable table cards and token rotation confirmation.
 - Sales report screens, date filtering and CSV downloads.
@@ -130,5 +130,7 @@ See [docs/roadmap.md](docs/roadmap.md) for the implementation checklist. Online 
 ### Run the browser tests
 
 Start the local demo server first, then run `npm run test:e2e -- ordering.e2e.ts`. Install Chromium with `npx playwright install chromium` if needed. To use an installed Edge browser in PowerShell, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` before running the tests. Browser tests create sample orders and bill requests in local demo storage.
+
+To test the local staff order flow, run `npm run test:e2e -- staff-orders.e2e.ts` in demo mode.
 
 For staff access, start the app in integrated Supabase mode, set the test account variables, and run `npm run test:e2e -- staff-access.e2e.ts`. The signed-out redirect can also be tested in local demo mode. See the [staff setup guide](docs/staff-setup.md).
