@@ -86,6 +86,19 @@ export async function staffOrders(expectedRestaurant?: string) {
   type StaffOrder = Pick<Order, 'id' | 'number' | 'table_name' | 'status' | 'currency' | 'total' | 'instructions' | 'created_at' | 'paid' | 'bill_status'>
     & { items: Pick<Order['items'][number], 'name' | 'quantity' | 'instructions'>[] };
   const restaurant = { id: ctx.restaurant.id, name: ctx.restaurant.name, timezone: ctx.restaurant.timezone };
+  if (ctx.demo) {
+    const store = await demoRead();
+    const orders: StaffOrder[] = store.orders
+      .filter(order => order.restaurant_id === restaurant.id)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, 100)
+      .map(({ id, number, table_name, status, currency, total, instructions, created_at, paid, bill_status, items }) => ({
+        id, number, table_name, status, currency, total, instructions, created_at, paid, bill_status,
+        items: items.map(({ name, quantity, instructions }) => ({ name, quantity, instructions })),
+      }));
+    return { restaurant, orders };
+  }
+
   const db = await sessionClient();
   const { data, error } = await db.from('orders')
     .select('id,number,table_name,status,currency,total,instructions,created_at,paid,bill_status,items:order_items(name,quantity,instructions)')
