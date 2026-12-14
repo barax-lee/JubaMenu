@@ -167,6 +167,9 @@ function StaffOrderCard({ order, timezone, disabled, saving, update }: {
       }}>Cancel order</button>}
     </div>
     {!cancelled && !order.paid && <>
+      {order.bill_status !== 'none' && <p className="notice">Bill request: {order.bill_status}</p>}
+      {order.bill_status === 'pending' && <button className="btn" disabled={disabled} onClick={() => void update('bill', 'acknowledged')}>Acknowledge bill</button>}
+      {order.bill_status === 'acknowledged' && <button className="btn" disabled={disabled} onClick={() => void update('bill', 'resolved')}>Resolve bill</button>}
     </>}
     {saving && <p role="status" className="muted">Saving order update…</p>}
   </article>;
