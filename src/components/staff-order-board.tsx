@@ -96,7 +96,10 @@ export function StaffOrderBoard({ initial, backHref }: { initial: Snapshot; back
 
   const visible = orders.filter(order => filter === 'all' || order.status === filter);
   return <>
-    {connection === 'denied' && 'Restaurant access changed or your session ended.'}
+    <p className="connection mb-4" role="status">
+      {connection === 'online' && 'Connected. Checking for orders every 5 seconds.'}
+      {connection === 'offline' && 'Connection interrupted. Orders may be out of date. Retrying automatically.'}
+      {connection === 'denied' && 'Restaurant access changed or your session ended.'}
     </p>
     {connection === 'denied' ? <Link className="btn" href={backHref}>Return to dashboard</Link> : <>
       <div className="stats">
