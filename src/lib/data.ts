@@ -75,7 +75,7 @@ export async function context(owner = false) {
   if (!z.uuid().safeParse(id).success) throw new DomainError('Choose an active restaurant.', 403);
   const [restaurant] = await restaurantMemberships(identity, id);
   if (!restaurant || (owner && restaurant.role !== 'owner')) throw new DomainError('You do not have permission.', 403);
-  return { restaurantId: restaurant.id, userId: identity.userId, role: restaurant.role, demo: false };
+  return { restaurant, restaurantId: restaurant.id, userId: identity.userId, role: restaurant.role, demo: false };
 }
 
 export async function staffData(){const ctx=await context();if(ctx.demo){const s=await demoRead();return {...s,restaurants:s.restaurants.filter(r=>r.id===ctx.restaurantId),items:s.items.filter(i=>i.restaurant_id===ctx.restaurantId),categories:s.categories.filter(i=>i.restaurant_id===ctx.restaurantId),tables:s.tables.filter(i=>i.restaurant_id===ctx.restaurantId),orders:s.orders.filter(i=>i.restaurant_id===ctx.restaurantId),payments:s.payments.filter(i=>i.restaurant_id===ctx.restaurantId),memberships:[]};}const db=await sessionClient();const tables=['restaurants','categories','menu_items','restaurant_tables','orders','payments','memberships'] as const;const rows=await Promise.all(tables.map(t=>db.from(t).select(t==='restaurants'?restaurantFields:t==='orders'?'*,items:order_items(*),history:order_status_history(*)':'*').eq(t==='restaurants'?'id':'restaurant_id',ctx.restaurantId)));for(const r of rows)if(r.error)throw new DomainError(r.error.message,500);return {restaurants:rows[0].data,categories:rows[1].data,items:rows[2].data,tables:rows[3].data,orders:rows[4].data,payments:rows[5].data,memberships:rows[6].data} as unknown as Store;}
