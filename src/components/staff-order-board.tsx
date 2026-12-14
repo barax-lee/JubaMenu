@@ -170,6 +170,17 @@ function StaffOrderCard({ order, timezone, disabled, saving, update }: {
       {order.bill_status !== 'none' && <p className="notice">Bill request: {order.bill_status}</p>}
       {order.bill_status === 'pending' && <button className="btn" disabled={disabled} onClick={() => void update('bill', 'acknowledged')}>Acknowledge bill</button>}
       {order.bill_status === 'acknowledged' && <button className="btn" disabled={disabled} onClick={() => void update('bill', 'resolved')}>Resolve bill</button>}
+      <form onSubmit={recordPayment}>
+        <label className="field">Payment method
+          <select name="method" defaultValue="" required disabled={disabled}>
+            <option value="" disabled>Select a method</option>
+            <option value="cash">Cash</option>
+            <option value="mobile_money">Mobile money (manual)</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <button className="btn" disabled={disabled}>Record payment</button>
+      </form>
     </>}
     {saving && <p role="status" className="muted">Saving order update…</p>}
   </article>;
