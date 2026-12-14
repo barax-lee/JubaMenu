@@ -20,4 +20,17 @@ test('local staff process an incoming order, handle its bill and record payment'
   await card.getByRole('button', { name: 'Mark ready' }).click();
   await card.getByRole('button', { name: 'Mark served' }).click();
   await expect(card.getByText('served', { exact: true })).toBeVisible();
+
+  await customer.getByRole('button', { name: 'Request the bill' }).click();
+  await card.getByRole('button', { name: 'Acknowledge bill' }).click({ timeout: 10000 });
+  await expect(customer.getByRole('button', { name: 'Staff acknowledged your bill' })).toBeVisible({ timeout: 12000 });
+  await card.getByRole('button', { name: 'Resolve bill' }).click();
+  await expect(card.getByText('Bill request: resolved')).toBeVisible();
+
+  await card.getByLabel('Payment method').selectOption('cash');
+  page.once('dialog', dialog => dialog.accept());
+  await card.getByRole('button', { name: 'Record payment' }).click();
+  await expect(card.getByText('Paid', { exact: true })).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Record payment' })).toHaveCount(0);
+  await expect(customer.getByText(/Status: served.*Paid/)).toBeVisible({ timeout: 12000 });
 });
