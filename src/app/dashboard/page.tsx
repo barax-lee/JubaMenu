@@ -38,6 +38,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </label>
           <button className="btn primary">{selected ? 'Switch restaurant' : 'Open restaurant'}</button>
         </form>
+        {selected && <Link className="btn mt-4" href="/dashboard/orders">View orders</Link>}
         {selected && <p className="mt-4"><Link className="underline" href={`/r/${selected.slug}`}>View public menu</Link></p>}
       </section> : <p className="notice">Your account has no active restaurant access. Contact your restaurant administrator.</p>}
     </main>
