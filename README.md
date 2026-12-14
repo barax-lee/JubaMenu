@@ -55,7 +55,14 @@ Use the same hostname configured in `NEXT_PUBLIC_APP_URL`; mutation endpoints en
 
 Demo prices are illustrative. Freedom Lounge uses SSP and Lee Bar uses USD.
 
-Open the [local staff orders demo](http://127.0.0.1:3000/demo/orders) in another tab to process Freedom Lounge orders, respond to bill requests, and record full manual payments. In integrated mode, select a restaurant in the staff dashboard and choose **View orders**.
+### Try the staff orders demo
+
+1. Open the [Freedom Lounge Table 1 menu](http://127.0.0.1:3000/r/freedom-lounge/t/demo-freedom-lounge-table-1-qr) and the [staff orders board](http://127.0.0.1:3000/demo/orders) in separate tabs.
+2. Place an order in the customer tab. Find the matching order number in the staff tab, then choose **Accept order**, **Start preparing**, **Mark ready**, and **Mark served**.
+3. In the customer tab, choose **Request the bill**. In the staff tab, choose **Acknowledge bill** and then **Resolve bill** once the request has been handled.
+4. Choose the payment method in the staff tab, select **Record payment**, and confirm. The customer tracking page shows the paid status on its next refresh.
+
+The staff board checks for changes every five seconds and refreshes after a staff action. It flags interrupted connections while retrying. The demo records payments locally. In integrated mode, sign in, select an assigned restaurant, and choose **View orders**.
 
 ## Environment variables
 
@@ -97,7 +104,7 @@ Latest development checks:
 
 - Production build and TypeScript checks passed.
 - ESLint reported zero errors and one existing warning in `postcss.config.mjs`.
-- Playwright on Microsoft Edge reported **4 passed and 3 skipped**. The signed-out dashboard redirect, both customer ordering tests, and the local staff order, bill, and payment flow passed. The three signed-in scenarios require test accounts in a seeded Supabase project.
+- Playwright on Microsoft Edge reported **4 passed and 3 skipped**. The signed-out dashboard redirect, both customer ordering tests, and the local staff order, bill, and payment flow passed. A separate run verified that retrying payment creates a single payment record. The three signed-in scenarios require test accounts in a seeded Supabase project.
 - Live Supabase fixture loading, password recovery, and tenant isolation are pending. Vitest has no unit test files yet.
 
 ## Project structure
@@ -114,8 +121,8 @@ docs/                    Roadmap and staff setup guide
 
 ## Remaining work
 
-- Complete and verify the staff-side service journey for customer orders.
-- Live Supabase verification of staff sign-in, logout, password reset and tenant access, plus Supabase Realtime on the orders dashboard.
+- Verify the staff service flow on Supabase, including sign-in, password recovery, tenant access, orders, bill requests, and payments.
+- Add Supabase Realtime updates to supplement the staff board's five-second polling.
 - Owner screens for menu, table, settings and staff management.
 - QR generation, downloads, printable table cards and token rotation confirmation.
 - Sales report screens, date filtering and CSV downloads.
