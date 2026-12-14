@@ -1,14 +1,16 @@
 import Link from 'next/link';
 import type { staffOrders } from '@/lib/data';
-import { Brand } from './shared';
+import { Brand, DemoBanner } from './shared';
 import { StaffOrderBoard } from './staff-order-board';
 
-export function StaffOrdersScreen({ snapshot, backHref, backLabel }: {
+export function StaffOrdersScreen({ snapshot, backHref, backLabel, demo = false }: {
   snapshot: Awaited<ReturnType<typeof staffOrders>>;
   backHref: string;
   backLabel: string;
+  demo?: boolean;
 }) {
   return <>
+    {demo && <DemoBanner />}
     <div className="wrap">
       <header className="topbar">
         <Brand />
