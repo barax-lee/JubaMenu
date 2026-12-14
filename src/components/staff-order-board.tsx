@@ -99,6 +99,12 @@ export function StaffOrderBoard({ initial, backHref }: { initial: Snapshot; back
     {connection === 'denied' && 'Restaurant access changed or your session ended.'}
     </p>
     {connection === 'denied' ? <Link className="btn" href={backHref}>Return to dashboard</Link> : <>
+      <div className="stats">
+        <div className="stat"><p>New orders</p><strong>{orders.filter(order => order.status === 'new').length}</strong></div>
+        <div className="stat"><p>In progress</p><strong>{orders.filter(order => ['accepted', 'preparing', 'ready'].includes(order.status)).length}</strong></div>
+        <div className="stat"><p>Bill requests</p><strong>{orders.filter(order => order.status !== 'cancelled' && order.bill_status === 'pending').length}</strong></div>
+        <div className="stat"><p>Paid orders</p><strong>{orders.filter(order => order.paid).length}</strong></div>
+      </div>
       {error && <p className="error" role="alert">{error}</p>}
       <p className="muted">Showing up to 100 recent orders.</p>
       {visible.length ? <div className="order-grid">
