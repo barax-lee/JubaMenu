@@ -162,6 +162,9 @@ function StaffOrderCard({ order, timezone, disabled, saving, update }: {
     <p className="row"><strong>{money(order.total, order.currency)}</strong><span>{order.paid ? 'Paid' : 'Unpaid'}</span></p>
     <div className="order-actions">
       {next && <button className="btn primary" disabled={disabled} onClick={() => void update('status', next.value)}>{next.label}</button>}
+      {canCancel && <button className="btn" disabled={disabled} onClick={() => {
+        if (window.confirm(`Cancel order #${order.number}?`)) void update('status', 'cancelled');
+      }}>Cancel order</button>}
     </div>
     {!cancelled && !order.paid && <>
     </>}
