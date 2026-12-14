@@ -6,6 +6,8 @@ import { fail, sameOrigin } from '@/lib/http';
 const selection = z.object({ restaurantId: z.uuid() });
 const operation = z.discriminatedUnion('action', [
   z.object({ action: z.literal('status'), value: z.enum(['accepted', 'preparing', 'ready', 'served', 'cancelled']) }),
+  z.object({ action: z.literal('bill'), value: z.enum(['acknowledged', 'resolved']) }),
+  z.object({ action: z.literal('payment'), value: z.enum(['cash', 'mobile_money', 'other']) }),
 ]);
 
 export async function GET(req: NextRequest) {
