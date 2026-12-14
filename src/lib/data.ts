@@ -78,6 +78,25 @@ export async function context(owner = false) {
   return { restaurant, restaurantId: restaurant.id, userId: identity.userId, role: restaurant.role, demo: false };
 }
 
+export async function staffOrders(expectedRestaurant?: string) {
+  const ctx = await context();
+  if (expectedRestaurant && ctx.restaurantId !== expectedRestaurant) {
+    throw new DomainError('The active restaurant changed. Reopen the orders screen.', 409);
+  }
+  type StaffOrder = Pick<Order, 'id' | 'number' | 'table_name' | 'status' | 'currency' | 'total' | 'instructions' | 'created_at' | 'paid' | 'bill_status'>
+    & { items: Pick<Order['items'][number], 'name' | 'quantity' | 'instructions'>[] };
+  const restaurant = { id: ctx.restaurant.id, name: ctx.restaurant.name, timezone: ctx.restaurant.timezone };
+  const db = await sessionClient();
+  const { data, error } = await db.from('orders')
+    .select('id,number,table_name,status,currency,total,instructions,created_at,paid,bill_status,items:order_items(name,quantity,instructions)')
+    .eq('restaurant_id', restaurant.id)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) throw new DomainError('Unable to load restaurant orders.', 503);
+  return { restaurant, orders: data as StaffOrder[] };
+}
+
+
 export async function staffData(){const ctx=await context();if(ctx.demo){const s=await demoRead();return {...s,restaurants:s.restaurants.filter(r=>r.id===ctx.restaurantId),items:s.items.filter(i=>i.restaurant_id===ctx.restaurantId),categories:s.categories.filter(i=>i.restaurant_id===ctx.restaurantId),tables:s.tables.filter(i=>i.restaurant_id===ctx.restaurantId),orders:s.orders.filter(i=>i.restaurant_id===ctx.restaurantId),payments:s.payments.filter(i=>i.restaurant_id===ctx.restaurantId),memberships:[]};}const db=await sessionClient();const tables=['restaurants','categories','menu_items','restaurant_tables','orders','payments','memberships'] as const;const rows=await Promise.all(tables.map(t=>db.from(t).select(t==='restaurants'?restaurantFields:t==='orders'?'*,items:order_items(*),history:order_status_history(*)':'*').eq(t==='restaurants'?'id':'restaurant_id',ctx.restaurantId)));for(const r of rows)if(r.error)throw new DomainError(r.error.message,500);return {restaurants:rows[0].data,categories:rows[1].data,items:rows[2].data,tables:rows[3].data,orders:rows[4].data,payments:rows[5].data,memberships:rows[6].data} as unknown as Store;}
 export async function createOrder(input:Checkout){if(isDemo())return demoWrite(s=>{const old=s.orders.find(o=>o.restaurant_id===input.restaurant_id&&o.idempotency_key===input.idempotency_key);if(old)return old.public_token;const r=s.restaurants.find(r=>r.id===input.restaurant_id&&r.active&&r.ordering_enabled);const table=s.tables.find(t=>t.restaurant_id===r?.id&&t.token===input.table_token&&t.active);if(!r||!table)throw new DomainError('Ordering is unavailable or your table link is invalid.',409);const items=priceLines(input,s.items);const now=new Date().toISOString();const o:Order={id:randomUUID(),restaurant_id:r.id,table_id:table.id,table_name:table.name,number:Math.max(0,...s.orders.filter(o=>o.restaurant_id===r.id).map(o=>o.number))+1,public_token:randomUUID()+randomUUID(),idempotency_key:input.idempotency_key,status:'new',currency:r.currency,total:items.reduce((sum,l)=>sum+l.line_total,0),instructions:input.instructions,items,created_at:now,paid:false,bill_status:'none',history:[{status:'new',at:now,actor:'Customer'}]};s.orders.push(o);return o.public_token;});const {data,error}=await adminClient().rpc('place_order',{payload:input});if(error)throw new DomainError(error.message,409);return data as string;}
 export async function tracking(token:string){let order:Order|null;if(isDemo())order=(await demoRead()).orders.find(o=>o.public_token===token)??null;else {const {data,error}=await adminClient().rpc('track_order',{tracking_token:token});if(error)throw new DomainError('Tracking unavailable',503);order=data as Order|null;}if(!order)return null;const restaurant=isDemo()?(await demoRead()).restaurants.find(r=>r.id===order.restaurant_id):(await adminClient().from('restaurants').select('name').eq('id',order.restaurant_id).maybeSingle()).data;return {restaurant_name:restaurant?.name??'Restaurant',public_token:order.public_token,number:order.number,restaurant_id:order.restaurant_id,table_name:order.table_name,status:order.status,paid:order.paid,total:order.total,currency:order.currency,items:order.items.map(i=>({name:i.name,unit_price:i.unit_price,quantity:i.quantity,line_total:i.line_total,instructions:i.instructions})),instructions:order.instructions,bill_status:order.bill_status,created_at:order.created_at};}
