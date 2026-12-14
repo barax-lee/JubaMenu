@@ -67,7 +67,7 @@ export async function context(owner = false) {
     const restaurants = await memberships();
     const restaurant = id ? restaurants.find(r => r.id === id) : restaurants[0];
     if (!restaurant) throw new DomainError('Restaurant access denied.', 403);
-    return { restaurantId: restaurant.id, userId: 'local-demo-owner', role: 'owner' as const, demo: true };
+    return { restaurant, restaurantId: restaurant.id, userId: 'local-demo-owner', role: 'owner' as const, demo: true };
   }
 
   const identity = await staffIdentity();
