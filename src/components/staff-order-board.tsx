@@ -105,6 +105,12 @@ export function StaffOrderBoard({ initial, backHref }: { initial: Snapshot; back
         <div className="stat"><p>Bill requests</p><strong>{orders.filter(order => order.status !== 'cancelled' && order.bill_status === 'pending').length}</strong></div>
         <div className="stat"><p>Paid orders</p><strong>{orders.filter(order => order.paid).length}</strong></div>
       </div>
+      <label className="field max-w-xs">Order status
+        <select value={filter} onChange={event => setFilter(event.target.value as 'all' | Status)}>
+          <option value="all">All statuses</option>
+          {statuses.map(status => <option key={status} value={status}>{status[0].toUpperCase() + status.slice(1)}</option>)}
+        </select>
+      </label>
       {error && <p className="error" role="alert">{error}</p>}
       <p className="muted">Showing up to 100 recent orders.</p>
       {visible.length ? <div className="order-grid">
