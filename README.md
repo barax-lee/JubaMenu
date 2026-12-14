@@ -4,7 +4,7 @@ A digital menu and table-ordering platform in development for restaurants, loung
 
 ## Current status
 
-The customer demo runs locally with saved carts, retry-safe checkout, order tracking, and bill requests. The staff sign-in and restaurant selection screens require a configured Supabase project. Live orders, payment recording in the dashboard, and sales reports are upcoming.
+The customer demo runs locally with saved carts, retry-safe checkout, order tracking, and bill requests. The staff sign-in and restaurant selection screens require a configured Supabase project. The staff order board supports preparation status, bill requests, and manual payment recording. Sales reports are upcoming.
 
 Implemented:
 
@@ -54,6 +54,8 @@ Use the same hostname configured in `NEXT_PUBLIC_APP_URL`; mutation endpoints en
 3. On the order tracking page, review the order and choose **Request the bill**. Return to the same table menu to find the link to your last order.
 
 Demo prices are illustrative. Freedom Lounge uses SSP and Lee Bar uses USD.
+
+Open the [local staff orders demo](http://127.0.0.1:3000/demo/orders) in another tab to process Freedom Lounge orders, respond to bill requests, and record full manual payments. In integrated mode, select a restaurant in the staff dashboard and choose **View orders**.
 
 ## Environment variables
 
